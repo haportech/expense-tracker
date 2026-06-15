@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Expense {
+  id                      String   @id @default(cuid())
+  amount                  Float
+  currency                String   @default("USD")
+  description             String
+  billingCycle            String   // monthly_recurring | annual_recurring | pay_as_you_go
+  nextBillingDate         DateTime?
+  category                String   // Cloud Hosting | AI APIs | SaaS Subscriptions | Domains | Development Tools
+  status                  String   @default("active")  // active | paused
+  tags                    String   @default("[]")      // JSON array
+  totalCreditsPurchased   Float?   // pay_as_you_go only
+  creditsUsed             Float?   // pay_as_you_go only
+  warningThresholdPercent Float?   @default(20)        // pay_as_you_go only
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model Budget {
+  id                   String   @id @default(cuid())
+  category             String   @unique
+  amount               Float
+  alertThresholdPercent Float   @default(80)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
