@@ -52,12 +52,26 @@ export default function ExpenseForm({ onCreated, edit, onCancel }: Props) {
     warningThresholdPercent: edit?.warningThresholdPercent ?? 20,
   });
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const isPaygo = form.billingCycle === 'pay_as_you_go';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
+
+    if (form.amount <= 0) {
+      setError('Amount must be a positive number');
+      setSubmitting(false);
+      return;
+    }
+
+    if (isPaygo && (!paygoFields.totalCreditsPurchased || paygoFields.totalCreditsPurchased <= 0)) {
+      setError('Total credits purchased is required for pay-as-you-go expenses');
+      setSubmitting(false);
+      return;
+    }
 
     try {
       const payload: Record<string, unknown> = {
@@ -91,7 +105,7 @@ export default function ExpenseForm({ onCreated, edit, onCancel }: Props) {
 
       onCreated();
     } catch (err) {
-      console.error('Failed to save expense', err);
+      setError(err instanceof Error ? err.message : 'Failed to save expense');
     } finally {
       setSubmitting(false);
     }
@@ -241,6 +255,11 @@ export default function ExpenseForm({ onCreated, edit, onCancel }: Props) {
           />
         </div>
       </div>
+      {error && (
+        <p className="mt-2 rounded-md bg-red-950/30 px-3 py-1.5 text-xs text-red-400">
+          {error}
+        </p>
+      )}
       <div className="mt-3 flex justify-end gap-2">
         {onCancel && (
           <button
